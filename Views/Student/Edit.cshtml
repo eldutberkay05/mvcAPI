@@ -1,0 +1,61 @@
+﻿@model mvcAPI.Models.Student
+
+@{
+    ViewData["Title"] = "Öğrenci Güncelle";
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-warning text-dark text-center rounded-top-4">
+                    <h3 class="mb-0">Öğrenci Güncelle</h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Edit" method="post">
+
+                        <input type="hidden" asp-for="StudentId" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ad Soyad</label>
+                            <input asp-for="FullName" class="form-control form-control-lg" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Bölüm</label>
+                            <input asp-for="Department" class="form-control form-control-lg" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Yaş</label>
+                            <input asp-for="Age" type="number" class="form-control form-control-lg" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Email</label>
+                            <input asp-for="Email" class="form-control form-control-lg" />
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="/Student/Index" class="btn btn-secondary px-4">
+                                Geri Dön
+                            </a>
+
+                            <button type="submit" class="btn btn-warning px-4 fw-bold">
+                                Güncelle
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

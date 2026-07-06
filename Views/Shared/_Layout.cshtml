@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - mvcAPI</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/mvcAPI.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom box-shadow mb-3 py-3">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Student" asp-action="Index">
+                    <i class="fa-solid fa-graduation-cap me-2 text-indigo"></i>Akademi Portal
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 @(currentController == "Student" ? "active fw-bold text-white" : "")" asp-controller="Student" asp-action="Index">Öğrenciler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 @(currentController == "Teacher" ? "active fw-bold text-white" : "")" asp-controller="Teacher" asp-action="Index">Öğretmenler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 @(currentController == "Course" ? "active fw-bold text-white" : "")" asp-controller="Course" asp-action="Index">Dersler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 @(currentController == "Announcements" ? "active fw-bold text-white" : "")" asp-controller="Announcements" asp-action="Index">Duyurular</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50 @(currentController == "Reports" ? "active fw-bold text-white" : "")" asp-controller="Reports" asp-action="Index">
+                                <i class="fa-solid fa-chart-line text-warning me-1"></i>Raporlar
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="d-flex">
+                        <a href="/Home/Index" class="btn btn-outline-danger btn-sm fw-bold">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Çıkış Yap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - mvcAPI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <!-- html2pdf.js Kütüphanesi ve Global PDF Dışa Aktarma Fonksiyonu -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function exportTableToPDF(tableId, titleText, filename) {
+            var element = document.createElement('div');
+            element.style.padding = '20px';
+            element.style.fontFamily = 'Arial, sans-serif';
+            
+            var title = document.createElement('h2');
+            title.innerText = titleText;
+            title.style.marginBottom = '10px';
+            title.style.color = '#1e1b4b';
+            title.style.borderBottom = '2px solid #6366f1';
+            title.style.paddingBottom = '10px';
+            element.appendChild(title);
+
+            var dateInfo = document.createElement('p');
+            dateInfo.innerText = "Rapor Tarihi: " + new Date().toLocaleString('tr-TR');
+            dateInfo.style.fontSize = '12px';
+            dateInfo.style.color = '#6b7280';
+            dateInfo.style.marginBottom = '25px';
+            element.appendChild(dateInfo);
+            
+            var originalTable = document.getElementById(tableId);
+            if (!originalTable) {
+                alert("Tablo bulunamadı!");
+                return;
+            }
+            var clonedTable = originalTable.cloneNode(true);
+            
+            var headers = clonedTable.querySelectorAll('thead th');
+            var actionsColIndex = -1;
+            for (var i = 0; i < headers.length; i++) {
+                var text = headers[i].innerText.toLowerCase();
+                if (text.includes('işlem') || text.includes('action') || text.includes('güncelle') || text.includes('sil')) {
+                    actionsColIndex = i;
+                    break;
+                }
+            }
+            
+            if (actionsColIndex !== -1) {
+                headers[actionsColIndex].remove();
+                var rows = clonedTable.querySelectorAll('tbody tr');
+                rows.forEach(function(row) {
+                    if (row.cells[actionsColIndex]) {
+                        row.cells[actionsColIndex].remove();
+                    }
+                });
+            }
+            
+            clonedTable.className = "table table-bordered table-striped";
+            clonedTable.style.width = '100%';
+            clonedTable.style.borderCollapse = 'collapse';
+            clonedTable.style.fontSize = '12px';
+            
+            clonedTable.querySelectorAll('th, td').forEach(function(cell) {
+                cell.style.border = '1px solid #e5e7eb';
+                cell.style.padding = '8px';
+            });
+            
+            clonedTable.querySelectorAll('thead th').forEach(function(th) {
+                th.style.backgroundColor = '#1e293b';
+                th.style.color = '#ffffff';
+                th.style.fontWeight = 'bold';
+            });
+
+            element.appendChild(clonedTable);
+            
+            var opt = {
+                margin:       10,
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

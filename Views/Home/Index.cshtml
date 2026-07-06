@@ -1,0 +1,197 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Akademi Giriş Paneli";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akademi Portal Girişi</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1b4b, #312e81, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f8fafc;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 15px;
+        }
+
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .brand-header {
+            background: linear-gradient(90deg, #6366f1, #4f46e5);
+            padding: 35px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-title {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 40px 35px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .input-group-text {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .form-control {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 0 12px 12px 0;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            color: white;
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .btn-indigo {
+            background: linear-gradient(90deg, #6366f1, #4f46e5);
+            border: none;
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+
+        .btn-indigo:hover {
+            background: linear-gradient(90deg, #4f46e5, #4338ca);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-indigo:active {
+            transform: translateY(0);
+        }
+
+        .alert-custom {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            border-radius: 12px;
+            font-size: 14px;
+            padding: 12px;
+        }
+
+        .hint-box {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            
+            <div class="brand-header">
+                <div class="brand-title"><i class="fa-solid fa-graduation-cap me-2"></i>AKADEMİ PORTAL</div>
+                <div class="brand-subtitle">Ders &amp; Öğrenci Bilgi Sistemi</div>
+            </div>
+
+            <div class="card-body">
+                
+                @if (TempData["LoginError"] != null)
+                {
+                    <div class="alert alert-custom mb-4 text-center">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["LoginError"]
+                    </div>
+                }
+
+                <form asp-controller="Home" asp-action="LoginRedirect" method="post">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" name="username" class="form-control" placeholder="Kullanıcı adınızı girin" required autocomplete="off" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Şifre</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="Şifrenizi girin" required />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-indigo w-100 mb-4">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Sisteme Giriş Yap
+                    </button>
+
+                </form>
+
+                <div class="hint-box text-center">
+                    <div class="fw-bold text-light mb-1"><i class="fa-solid fa-circle-info me-1"></i> Giriş Bilgileri</div>
+                    Kullanıcı Adı: <strong>admin</strong><br>
+                    Şifre: <strong>123</strong>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

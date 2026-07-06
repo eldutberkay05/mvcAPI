@@ -1,0 +1,318 @@
+@{
+    ViewData["Title"] = "Akademik Raporlar";
+}
+
+<style>
+    .kpi-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        color: white;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .bg-gradient-indigo {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+    }
+
+    .bg-gradient-emerald {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .bg-gradient-amber {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .bg-gradient-rose {
+        background: linear-gradient(135deg, #f43f5e, #be123c);
+    }
+
+    .kpi-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0 fw-bold text-dark"><i class="fa-solid fa-chart-pie text-indigo me-2"></i>Akademik Raporlar ve Analizler</h2>
+        <div>
+            <button type="button" class="btn btn-danger btn-lg shadow-sm fw-bold" onclick="exportTableToPDF('reportsTable', 'Akademik Bölüm ve Danışman Eşleştirme Raporu', 'akademik_rapor.pdf')">
+                <i class="fa-solid fa-file-pdf me-2"></i> PDF Raporu İndir
+            </button>
+        </div>
+    </div>
+
+    <!-- Özet KPI Kartları -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card kpi-card bg-gradient-indigo shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold opacity-75">Toplam Öğrenci</div>
+                        <h3 class="mb-0 fw-bold mt-1" id="statStudents">0</h3>
+                    </div>
+                    <i class="fa-solid fa-user-graduate kpi-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card kpi-card bg-gradient-emerald shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold opacity-75">Toplam Öğretmen</div>
+                        <h3 class="mb-0 fw-bold mt-1" id="statTeachers">0</h3>
+                    </div>
+                    <i class="fa-solid fa-chalkboard-user kpi-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card kpi-card bg-gradient-amber shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold opacity-75">Açılan Dersler</div>
+                        <h3 class="mb-0 fw-bold mt-1" id="statCourses">0</h3>
+                    </div>
+                    <i class="fa-solid fa-book-open kpi-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card kpi-card bg-gradient-rose shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-bold opacity-75">Yaş Ortalaması</div>
+                        <h3 class="mb-0 fw-bold mt-1" id="statAvgAge">0</h3>
+                    </div>
+                    <i class="fa-solid fa-calculator kpi-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafikler -->
+    <div class="row g-4 mb-4">
+        <!-- Öğrenci Bölüm Dağılımı -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title fw-bold mb-0 text-dark">
+                        <i class="fa-solid fa-graduation-cap text-indigo me-2"></i>Bölümlere Göre Öğrenci Sayıları
+                    </h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="chart-container">
+                        <canvas id="studentsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Öğretmen Branş Dağılımı -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title fw-bold mb-0 text-dark">
+                        <i class="fa-solid fa-tags text-emerald me-2"></i>Branşlara Göre Öğretmen Dağılımı
+                    </h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="chart-container">
+                        <canvas id="teachersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detaylı JOIN Tablosu -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="card-title fw-bold mb-0 text-dark">
+                <i class="fa-solid fa-link text-primary me-2"></i>Akademik Danışman &amp; Öğrenci JOIN Raporu
+            </h5>
+            <span class="badge bg-light text-dark border px-3 py-2" id="recordCount">0 Kayıt Eşleşti</span>
+        </div>
+        <div class="card-body px-4 pb-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-striped border" id="reportsTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Öğrenci Ad Soyad</th>
+                            <th>Öğrenci Email</th>
+                            <th>Bölüm / Branş</th>
+                            <th>Akademik Danışman</th>
+                            <th>Danışman Email</th>
+                            <th class="text-center">Danışman Telefon</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailedTableBody">
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">Veriler yükleniyor...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js Kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    
+    <script>
+        var studentsChartInstance = null;
+        var teachersChartInstance = null;
+
+        $(document).ready(function () {
+            loadSummaryStats();
+            loadDetailedReport();
+            loadCharts();
+        });
+
+        // Özet İstatistikleri Çekme
+        function loadSummaryStats() {
+            $.ajax({
+                url: "/Reports/GetSummaryStats",
+                type: "GET",
+                success: function (data) {
+                    $("#statStudents").text(data.totalStudents);
+                    $("#statTeachers").text(data.totalTeachers);
+                    $("#statCourses").text(data.totalCourses);
+                    $("#statAvgAge").text(data.averageAge);
+                },
+                error: function (xhr) {
+                    console.error("Özet istatistik hatası: ", xhr);
+                }
+            });
+        }
+
+        // JOIN Tablosunu Yükleme
+        function loadDetailedReport() {
+            $.ajax({
+                url: "/Reports/GetDetailedReport",
+                type: "GET",
+                success: function (data) {
+                    var rows = "";
+                    if (data.length === 0) {
+                        rows = "<tr><td colspan='6' class='text-center py-4 text-muted'>Uyumlu bölüm/branş kaydı bulunamadı.</td></tr>";
+                    } else {
+                        $.each(data, function (index, item) {
+                            rows += "<tr>";
+                            rows += "<td class='fw-bold'>" + item.studentName + "</td>";
+                            rows += "<td>" + item.studentEmail + "</td>";
+                            rows += "<td><span class='badge bg-indigo bg-opacity-10 text-indigo px-3 py-2 fw-semibold'>" + item.department + "</span></td>";
+                            rows += "<td class='fw-bold text-success'>" + item.teacherName + "</td>";
+                            rows += "<td>" + item.teacherEmail + "</td>";
+                            rows += "<td class='text-center'>" + item.teacherPhone + "</td>";
+                            rows += "</tr>";
+                        });
+                    }
+                    $("#detailedTableBody").html(rows);
+                    $("#recordCount").text(data.length + " Kayıt Eşleşti");
+                },
+                error: function (xhr) {
+                    console.error("JOIN detay tablosu hatası: ", xhr);
+                }
+            });
+        }
+
+        // Grafikleri Yükleme
+        function loadCharts() {
+            $.ajax({
+                url: "/Reports/GetChartData",
+                type: "GET",
+                success: function (data) {
+                    drawStudentsChart(data.studentLabels, data.studentCounts);
+                    drawTeachersChart(data.teacherLabels, data.teacherCounts);
+                }
+            });
+        }
+
+        // Öğrenci Dağılım Grafiği
+        function drawStudentsChart(labels, counts) {
+            var ctx = document.getElementById("studentsChart").getContext("2d");
+            
+            if (studentsChartInstance != null) {
+                studentsChartInstance.destroy();
+            }
+
+            studentsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Öğrenci Sayısı',
+                        data: counts,
+                        backgroundColor: '#6366f1',
+                        hoverBackgroundColor: '#4f46e5',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true,
+                                stepSize: 1
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+
+        // Öğretmen Dağılım Grafiği
+        function drawTeachersChart(labels, counts) {
+            var ctx = document.getElementById("teachersChart").getContext("2d");
+            
+            if (teachersChartInstance != null) {
+                teachersChartInstance.destroy();
+            }
+
+            var colors = ['#10b981', '#f59e0b', '#f43f5e', '#3b82f6', '#8b5cf6'];
+
+            teachersChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 15
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
